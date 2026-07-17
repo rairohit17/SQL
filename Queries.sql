@@ -27,8 +27,8 @@ VALUES
 ('Sneha','Patel','Female','2005-07-12','sneha@gmail.com','9876543214','Ahmedabad');
 
 CREATE TABLE marks (
-marks_id  int NOT NULL auto_increment primary Key  , 
-student_id int not null unique , 
+id  int NOT NULL auto_increment primary Key  , 
+student_id int not null ,
 marks_10th DECIMAL(5,2), -- the first  parameter tells total no if  elelemtns in decimal and the second place after decimap point 
 marks_12th decimal(5,2), 
 marks_11th decimal(5,2), 
@@ -58,7 +58,7 @@ CREATE TABLE Applications (
     ) DEFAULT 'Pending',
     
     FOREIGN KEY (student_id) REFERENCES Students(id) ON delete CASCADE , 
-    FOREIGN KEY (marks_id  ) REFERENCES marks(marks_id )  ON DELETE CASCADE   
+    FOREIGN KEY (marks_id  ) REFERENCES marks(id)  ON DELETE CASCADE   
     )  ; 
  
  
@@ -173,6 +173,64 @@ select * from  applications;
   
   select  gender, count(*) FROM students  where city like '_u%' group by gender  having count(*) > 0;   
   
-  
-  
+   create table student (
+  name VARCHAR(20)  not null unique  , 
+  age INT not null , 
+  fathername VARCHAR(20) NOT NULL , 
+  CONSTRAINT age_check CHECK ( age >12) 
 
+  );
+  INSERT INTO student VALUES ('ROHIT'  ,'19' , 'RAJESH RAI') ;
+  select * from  student;
+ 
+  INSERT INTO student VALUES ('Shivhm'  ,'21' , 'RAJESH RAI') ;
+  select * from  student;
+    INSERT INTO student VALUES ('Rohit'  ,'19' , 'RAJESH RAI') ;
+
+
+alter table student modify name varchar(50) not null ; 
+  select * from students ;
+  select * from marks ;
+  insert into marks (student_id , marks_10th , marks_11th, marks_12th  ) values 
+  (1 , 88 , 84 , 32  ),
+  (1 , 84 , 54 , 90  ),
+  (2 , 88 , 84 , 32  ) ; 
+  
+  SHOW INDEX FROM student;\
+ALTER TABLE student
+DROP INDEX name;
+  
+select id , first_name , second_name , gender  , marks_12th  from students INNER JOIN  marks on students.id = marks.student_id  ; 
+
+-- the above statement   will give error : column id feild is ambiguous as the new table formed after join operation has 2 id fields therefore the sql does not know which id to show
+-- bettwe way 
+
+select students.id , second_name , first_name ,gender  ,  marks_12th , marks.id from students inner join marks  on students.id = marks.student_id;   
+ -- this way if the new join formed is ambiguous ( ie have same  named columns )  then also you can show all the resule from the table 
+
+select students.id , name , second_name , marks_12th , students.id , fathername from students inner join marks on students.id = marks.student_id inner join student on student.name = students.first_name ; 
+  
+  -- Alaises  insted of writing actual table name we can give them temportary names 
+  
+  select s.id , s.second_name  , m.id , m.marks_12th  from students as s  inner join  marks as m  on s.id  = m.studentf_id ; 
+  
+  
+  --     ----------------LEFT JOIN 
+  select * from student  ; 
+  select  s.id , s.first_name , st.fathername from students as s left  join student as st on s.first_name = st.name ; 
+  
+  -- ---------------------Right Join same as left join just right table 
+  
+  select s.id , s.first_name  , st.name , st.fathername from students as s right join student as st   on s.first_name = st.name ; 
+  
+-- -----------FULL JOIN 
+
+select * from student  ; 
+
+
+-- Union operation removes al the same rows identical rows form the final table irrespective of the valueas are comming form the  same table or dofferent table
+select  s.id , s.first_name , st.name , st.fathername   from  students as s  left  join student as st on s.first_name = st.name 
+UNION
+select s.id , s.first_name , st.name , st.fathername from  students as s right join student as st on s.first_name = st.name ; 
+
+-- use UNION ALL if you dont want to remove the duplicate rows and keep originak form 
